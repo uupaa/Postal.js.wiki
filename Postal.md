@@ -2,3 +2,5 @@
 # Postal.prototype.unregister
 # Postal#register
 # Postal#unregister
+# Postal(!)=~^¥_/.,@`*{}
+# Postal(ぽぽぽぽ
