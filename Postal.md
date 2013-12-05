@@ -3,4 +3,4 @@
 # Postal#register
 # Postal#unregister
 # Postal !"#$%&'()*+,-./:;<=>?@[¥]^_`{|}~
-# Postal-_(ぽぽぽぽ
+# Postal#register-_(ぽぽぽぽ
