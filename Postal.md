@@ -3,21 +3,6 @@
 Postal.js はメッセージの送信により、オブジェクトを疎結合にする仕組みを提供します。  
 同様の仕組みは Observer パターンと呼ばれています。
 
-<a name="Postal">
-# Postal
-
-
-
-<a name="Postal.id">
-## Postal.id
-
-Postal#id(receiver:ReceiverObject):ReceiverIDString は、receiver に割り振られた ID を返します。
-
-
-
-
-
-
 # 密結合と疎結合
 システムを構成する部品同士が複雑に絡み合い、固着した状態を **密結合** と呼びます。  
 反対に、各部品が互いの存在をそれほど意識せず、フレキシブルに機能する状態を **疎結合** と呼びます。
