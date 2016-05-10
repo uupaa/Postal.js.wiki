@@ -19,10 +19,10 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
     - [Postal.prototype.omit](#postalprototypeomit) - 封筒から宛先を消します
 - send/post
     - [envelope.send](#envelopesend) - 封筒を送ります(同期)、結果を返します
-    - [envelope.post](#envelopepost) - 封筒を送ります(非同期)、結果を返しません
+    - [envelope.post](#envelopepost) - 封筒を送ります(非同期)、結果は返しません
 - quick broadcast
-    - [Postal.prototype.send](#postalprototypesend) - 登録済みのレシーバに一斉にブロードキャストします(同期)、結果を返します
-    - [Postal.prototype.post](#postalprototypepost) - 登録済みのレシーバに一斉にブロードキャストします(非同期)、結果を返しません
+    - [Postal.prototype.send](#postalprototypesend) - 登録済みの宛先全てに封筒を送ります(同期)、結果を返します
+    - [Postal.prototype.post](#postalprototypepost) - 登録済みの宛先全てに封筒を送ります(非同期)、結果は返しません
 
 
 ## Postal.prototype.register
