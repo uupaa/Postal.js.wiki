@@ -9,16 +9,20 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 
 ## API
 
-- [Postal.prototype.register](#postalprototyperegister)
-- [Postal.prototype.unregister](#postalprototypeunregister)
-- [Postal.prototype.unregisterAll](#postalprototypeunregisterAll)
-- [Postal.prototype.id](#postalprototypeid)
-- [Postal.prototype.to](#postalprototypeto)
-- [Postal.prototype.omit](#postalprototypeomit)
-- [envelope.send](#envelopesend)
-- [envelope.post](#envelopepost)
-- [Postal.prototype.send](#postalprototypesend)
-- [Postal.prototype.post](#postalprototypepost)
+- register/unregister
+    - [Postal.prototype.register](#postalprototyperegister)
+    - [Postal.prototype.unregister](#postalprototypeunregister)
+    - [Postal.prototype.unregisterAll](#postalprototypeunregisterAll)
+    - [Postal.prototype.id](#postalprototypeid)
+- make envelop
+    - [Postal.prototype.to](#postalprototypeto)
+    - [Postal.prototype.omit](#postalprototypeomit)
+- send/post
+    - [envelope.send](#envelopesend)
+    - [envelope.post](#envelopepost)
+- quick broadcast
+    - [Postal.prototype.send](#postalprototypesend)
+    - [Postal.prototype.post](#postalprototypepost)
 
 
 ## Postal.prototype.register
