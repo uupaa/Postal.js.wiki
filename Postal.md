@@ -10,19 +10,19 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 ## API
 
 - register/unregister
-    - [Postal.prototype.register](#postalprototyperegister)
-    - [Postal.prototype.unregister](#postalprototypeunregister)
-    - [Postal.prototype.unregisterAll](#postalprototypeunregisterAll)
-    - [Postal.prototype.id](#postalprototypeid)
+    - [Postal.prototype.register](#postalprototyperegister) - 宛先を登録します
+    - [Postal.prototype.unregister](#postalprototypeunregister) - 登録済みの宛先を抹消します
+    - [Postal.prototype.unregisterAll](#postalprototypeunregisterAll) - 登録済みの全ての宛先を抹消します
+    - [Postal.prototype.id](#postalprototypeid) - 宛先のIDを返します
 - make envelop
-    - [Postal.prototype.to](#postalprototypeto)
-    - [Postal.prototype.omit](#postalprototypeomit)
+    - [Postal.prototype.to](#postalprototypeto) - 宛先を書いた封筒を作成します
+    - [Postal.prototype.omit](#postalprototypeomit) - 封筒から宛先を消します
 - send/post
-    - [envelope.send](#envelopesend)
-    - [envelope.post](#envelopepost)
+    - [envelope.send](#envelopesend) - 封筒を送ります(同期)、結果を返します
+    - [envelope.post](#envelopepost) - 封筒を送ります(非同期)、結果を返しません
 - quick broadcast
-    - [Postal.prototype.send](#postalprototypesend)
-    - [Postal.prototype.post](#postalprototypepost)
+    - [Postal.prototype.send](#postalprototypesend) - 登録済みのレシーバに一斉にブロードキャストします(同期)、結果を返します
+    - [Postal.prototype.post](#postalprototypepost) - 登録済みのレシーバに一斉にブロードキャストします(非同期)、結果を返しません
 
 
 ## Postal.prototype.register
