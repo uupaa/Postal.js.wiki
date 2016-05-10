@@ -1,96 +1,31 @@
-# Postal.js
+## Namespace
 
-Postal.js はメッセージの送信により、オブジェクトを疎結合にする仕組みを提供します。  
-同様の仕組みは Observer パターンと呼ばれています。
+Entity of Postal module is located in the global.WebModule.Postal.  
+If you want [publish to global namespace](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global).
 
-# 密結合と疎結合
-システムを構成する部品同士が複雑に絡み合い、固着した状態を **密結合** と呼びます。  
-反対に、各部品が互いの存在をそれほど意識せず、フレキシブルに機能する状態を **疎結合** と呼びます。
+> Postal モジュールの実体は、global.WebModule.Postal にあります。  
+> [global 名前空間に直接公開](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global)する事もできます。その場合は global.Postal でもアクセス可能になります。
 
-## 密結合なシステムから疎結合なシステムへ
 
-密結合のシステムを図式すると、  
-3〜4個の中心的なオブジェクトから周囲のオブジェクトに、多くの交差する線が引かれてしまいます。  
-このようなシステムは時間と共に線が増え、メンテナンスも難しくなります。
+## API
 
-メソッドを直接呼び出している部分をメッセージの送信に置き換え、  
-オブジェクトが互いの存在を強く意識せずに済む状態にできれば、  
-システムをフレキシブルで、部品の入れ替えが可能な状態に維持できます。
+- [Postal.prototype.register](#postalprototyperegister)
+- [Postal.prototype.unregister](#postalprototypeunregister)
+- [Postal.prototype.unregisterAll](#postalprototypeunregisterAll)
+- [Postal.prototype.id](#postalprototypeid)
+- [Postal.prototype.to](#postalprototypeto)
+- [Postal.prototype.omit](#postalprototypeomit)
+- [envelope.send](#envelopesend)
+- [envelope.post](#envelopepost)
+- [Postal.prototype.send](#postalprototypesend)
+- [Postal.prototype.post](#postalprototypepost)
 
-## 郵便配達の流れを模倣したAPIセット
 
-Postal のメッセージを配達する流れは、実際の郵便配達の流れと一緒です。
-
-1. 郵便局に受取人の住所を登録します
-2. 宛先が書かれた封筒を用意します
-3. 封筒にメッセージを入れて投函します
-4. 宛先にメッセージが届きます
-
-これを Postal で実装すると、以下のようになります。
-
-```js
-// メッセージを受け取るオブジェクト( receiver )を用意します。
-var receiver = {
-        inbox: function(message, param1, param2) {
-            console.log("message: " + message); // 4. 宛先にメッセージが届きます
-            return "world";
-        }
-    };
-
-var postal = new Postal();                  // 郵便局(Postal)を作成します
-postal.register(receiver);                  // 1. 郵便局(Postal)に受取人(receiver)を登録します
-
-var envelope = postal.to(receiver);         // 2. 宛先が書かれた封筒(Envelope)を用意します
-var resultObject = envelope.send("hello");  // 3. 封筒にメッセージ("hello")を入れて投函(send)します
-```
-
-resultObject は、receiver.inbox() の実行結果が格納されたオブジェクトです、  
-resultObject からメッセージの送信結果を取得できます。
-
-```js
-var receiverID = postal.id(receiver);       // receiver の ID を取得する
-
-resultValue = resultObject[receiverID];     // ID で戻り値を検索
-console.log( resultValue );                 // -> "world"
-```
-
-## Postal のメリットとデメリット
-
-Postal のメリットは以下になります。
-
-- メッセージを使ったゆるい規約に基づいてシステムを拡張できる
-- 相手の状態をあまり意識せず、とりあえずメッセージを投げられる
-- 同期, 非同期でメッセージを簡単に投げられる
-    - 同期メッセージなら戻り値も得られる
-- メッセージと共に可変長の引数を渡せる
-
-デメリットは特にありません。
-
-----
-# Postal API
-
-Postal の API について説明します。
-
-<a name="Postal.prototype.register">
 ## Postal.prototype.register
 
-<a name="Postal.prototype.unregister">
-## Postal.prototype.unregister
+Postal#register(**receiver**:ReceiverObject):this は、メッセージを受信するレシーバーオブジェクトを登録し、IDを割り振ります。
 
-メッセージを受信するレシーバーオブジェクトを、register(receiver) で登録します。  
-抹消は unregister(receiver) で行います。引数を省略し unregister() とすると、登録済みの全ての receiver を抹消します。
-
-```
-function register(receiver) { // @arg ReceiverObject:
-                              // @ret this:
-                              // @throw: Error("Object has not inbox function.")
-                              // @desc: register the object for message delivery.
-}
-function unregister(receiver) { // @arg ReceiverObject(= undefined): registered receiver.
-                                // @ret this:
-                                // @desc: unregister a object.
-}
-```
+**receiver** は inbox メソッドを持っている必要があります。
 
 ```js
 var receiverObject = {
@@ -103,10 +38,8 @@ var postal = new Postal();
 
 postal.register(receiverObject);
 postal.to().send("Hello");
-postal.unregister(); // unregister all
+postal.unregister(receiverObject);
 ```
-
-[Postal#register](#Postal.prototype.register)() で登録できるオブジェクト(ReceiverObject)は、inbox メソッドを持っている必要があります。
 
 ```js
 function ReceiverClass() { }
@@ -117,22 +50,49 @@ var receiverObject = {
     };
 
 var postal = new Postal();
-postal.register( new ReceiverClass() ); // 登録できます。
-postal.register( receiverObject );      // 登録できます。
-postal.register( {} );                  // 登録できません(エラーになります)。
+
+postal.register( new ReceiverClass() ); // 登録できます
+postal.register( receiverObject );      // 登録できます
+postal.register( {} );                  // 登録できません(inboxメソッドが無いためエラーになります)
 ```
 
-<a name="Postal.prototype.to">
+## Postal.prototype.unregister
+
+Postal#unregister(**receiver**:ReceiverObject):this は、登録済みのレシーバーオブジェクトを抹消します。
+
+## Postal.prototype.unregisterAll
+
+Postal#unregisterAll():this は、登録済みの全てのレシーバーオブジェクトを抹消します。
+
+
+## Postal.prototype.id
+
+Postal#id(**receiver**:ReceiverObject):String は、Postal#register で設定されたレシーバーオブジェクトのIDを返します。
+
+返される値は1から始まる数字文字列です。
+
+```js
+var receiverObject = {
+        inbox: function(message) { // message -> "Hello"
+            return true;
+        }
+    };
+
+var postal = new Postal();
+
+postal.register(receiverObject);
+postal.id(receiverObject) // -> "1"
+```
+
+
 ## Postal.prototype.to
 
-<a name="Postal.prototype.to">
-## Postal.prototype.omit
+Postal#to(**receiver** = null):Envelope は、**receiver** をメッセージの宛先とした Envelope(封筒)オブジェクトを生成し返します。
 
-Postal#to と Postal#omit は 封筒(Envelope)オブジェクトを生成します。
+Postal#to と Postal#omit を組み合わせて Envelope に宛先を追加/削除していきます。
 
-to と omit を組み合わせて Envelope に宛先を設定していきます。
 
-```sh
+```js
 var foo = { inbox: function() {} };
 var bar = { inbox: function() {} };
 var buz = { inbox: function() {} };
@@ -141,46 +101,51 @@ var postal = new Postal();
 postal.register(foo).register(bar).register(buz);
 ```
 
-上記の状態で、
+このように、`foo`, `bar`, `buz` の3つが登録されている状態で、
 
-- postal.to() は `foo, bar, buz` を宛先に設定します。登録済みの receiver にブロードキャスト(一斉通知)できます
-- postal.to(foo) は `foo` を宛先に設定します
-- postal.to(foo).to(bar) は `foo, bar` を宛先に設定します
-- postal.to(foo).to(bar).to(buz) は to() と一緒です
-- postal.to().to(foo) は to() と一緒です。`foo` が二重に宛先に登録される事はありません
+- `postal.to()` は `foo` と `bar` と `buz` を宛先に設定した Envelope オブジェクトを返します。ブロードキャスト(一斉通知)が可能な状態になります
+- `postal.to(foo)` は `foo` だけを宛先に設定した Envelope オブジェクトを返します
+- `postal.to(foo).to(bar)` は `foo` と `bar` を宛先に設定した Envelope オブジェクトを返します
+- `postal.to(foo).to(bar).to(buz)` は `postal.to()` と一緒です
+- `postal.to().to(foo)` は `postal.to()` と一緒です。`foo` が二重に宛先に登録される事はありません
 
-- postal.omit(foo) は postal.to().omit(foo) と同じです。`foo` が除外され、`bar, buz` を宛先に設定します
-- postal.omit(foo).omit(bar) は `foo, bar` が除外され、`buz` を宛先に設定します
-- postal.to(foo).omit(foo) は宛先が空になります
+## Postal.prototype.omit
 
-といった動作をします。
+Postal#omit(**receiver**):Envelope は、Envelope オブジェクトから **receiver** を削除し Envelope オブジェクトを返します。
 
+```js
+var foo = { inbox: function() {} };
+var bar = { inbox: function() {} };
+var buz = { inbox: function() {} };
+var postal = new Postal();
+
+postal.register(foo).register(bar).register(buz);
 ```
-function to(receiver) { // @arg(= undefined): delivery to receiver. undefined is all receiver.
-                        // @ret Envelope:
-                        // @throw: Error("Object has not inbox function.")
-                        // @desc: set delivery objects.
-}
-function omit(receiver) { // @arg: omit receiver.
-                          // @ret Envelope:
-                          // @desc: omit receiver.
-}
-```
+
+このように、`foo`, `bar`, `buz` の3つが登録されている状態で、
+
+- `postal.omit(foo)` は `postal.to().omit(foo)` と同じです。`foo` が除外され、`bar, buz` を宛先に設定した Envelope オブジェクトを返します
+- `postal.omit(foo).omit(bar)` は `foo, bar` が除外され、`buz` を宛先に設定した Envelope オブジェクトを返します
+- `postal.to(foo).omit(foo)` は宛先が空のEnvelope オブジェクトを返します。このメッセージはどこにも届かなくなります
+
 
 ```js
 function Foo() { }
+
 Foo.prototype.inbox = function(msg, arg1, arg2) {
     console.log("Foo#inbox", arg1, arg2);
     return true;
 };
 
 function Bar() { }
+
 Bar.prototype.inbox = function(msg, arg1, arg2) {
     console.log("Bar#inbox", arg1, arg2);
     return true;
 };
 
 function Buz() { }
+
 Buz.prototype.inbox = function(msg, arg1, arg2) {
     console.log("Buz#inbox", arg1, arg2);
     return true;
@@ -200,41 +165,19 @@ postal.to().omit(bar).send("hello");    // foo, buz にメッセージが届き�
 postal.to(bar).omit(bar).send("hello"); // どこにもメッセージは届きません
 ```
 
-<a name="Envelope.prototype.send">
-## Envelope.prototype.send
+## envelope.send
 
-<a name="Envelope.prototype.send">
-## Envelope.prototype.post
+envelope.send(message:String, param:Any...):Object はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、戻り値を格納したオブジェクトを返します。
 
-<a name="Postal.prototype.id">
-## Postal.prototype.id
+envelope.send は同期送信で、envelope.post は非同期送信です。  
+envelope に複数の宛先が設定されている場合は、順番にメッセージを送信します。
 
-メッセージの送信は、  
-Envelope#send(message:String, param:Mix...):Object または  
-Envelope#post(message:String, param:Mix...):Object で行います。
+- envelope.send と envelope.post には複数のパラメタを渡す事ができます
+    - パラメタは、inbox(message, param...) の形で渡されます
+- envelope.send はinboxの実行結果を返します
+- envelope.post はinboxの実行結果を返しません。常に`{}`を返します。
 
-```js
-function send(message, // @arg String: message
-              ooo) {   // @var_args Mix: inbox params. inbox(message, param, ...)
-                       // @ret Object: { id: result:Mix/Error, ... }
-                       // @desc: send a message synchronously.
-}
-function post(message, // @arg String: message
-              ooo) {   // @var_args Mix: inbox params. inbox(message, param, ...)
-                       // @ret Object: {}
-                       // @desc: post a message asynchronously.
-}
-```
-
-send は同期送信で、post は非同期送信です。  
-Envelope に複数の宛先が設定されている場合は、順番にメッセージを送信します。
-
-- send と post には複数のパラメタを渡す事ができます。
-    - パラメタは、inbox(message, param...) の形で渡されます。
-- send はinboxの実行結果を返します。
-- post はinboxの実行結果を返しません。常に`{}`を返します。
-
-Envelope#send() の戻り値から receiver 毎の戻り値を求めるには Postal#id() を使います。
+envelope.send() の戻り値から receiver.inbox() メソッドの戻り値を特定するには、まず Postal#id(**receiver**) で **receiver** のID を求め、次にそのIDを使い envelope.send() の戻り値を検索します。
 
 ```js
 var foo = {
@@ -251,30 +194,46 @@ var bar = {
 var postal = new Postal().register(foo).register(bar);
 var envelope = postal.to();
 
-// foo.inbox と bar.inbox にメッセージ"calc"を送信します。
-// resultObject に戻り値が格納されます。
+// foo.inbox と bar.inbox にメッセージ"calc"を送信します
+// resultObject に戻り値が2つ格納されます
 //      foo.inbox("calc", 2, 4) -> 6 (2+4)
 //      bar.inbox("calc", 2, 4) -> 8 (2*4)
-var resultObject = envelope.send("calc", 2, 4);
 
-console.log( resultObject[ postal.id(foo) ] ); // -> 6
-console.log( resultObject[ postal.id(bar) ] ); // -> 8
+var resultObject = envelope.send("calc", 2, 4); // -> { "1": 6, "2": 8 }
+var foo_id = postal.id(foo); // -> "1"
+var bar_id = postal.id(bad); // -> "2"
+
+console.log( resultObject[ foo_id ] ); // -> 6
+console.log( resultObject[ bar_id ] ); // -> 8
 ```
 
-<a name="Postal.prototype.send">
+## Envelope.post
+
+Envelope.post(message:String, param:Any...):Object はメッセージの非同期送信を行い、Envelope に設定された receiver の inbox メソッドを呼び出します。戻り値は空のオブジェクトです(inboxメソッドの戻り値はどこにも格納されません)
+
+
 ## Postal.prototype.send
 
-<a name="Postal.prototype.send">
-## Postal.prototype.post
-
-Postal#send() は、postal.to().send() のショートカットです。全ての receiverObject にメッセージを配信します。  
-Postal#post() も同様に postal.to().post() のショートカットです。
+Postal#send() は、postal.to().send() のショートカットです。Postal#register で登録済みの全ての receiverObject にメッセージをブロードキャストし inbox の実行結果を格納した Object を返します。
 
 ```js
+var foo = {
+        inbox: function(message, param1, param2) {
+            return param1 + param2;
+        }
+    };
+var bar = {
+        inbox: function(message, param1, param2) {
+            return param1 * param2;
+        }
+    };
+
 var postal = new Postal().register(foo).register(bar);
 
-postal.send("hello"); // foo.inbox("hello"), bar.inbox("hello") を呼び出します
-postal.post("hello"); // foo.inbox("hello"), bar.inbox("hello") を呼び出します
+var resultObject = postal.send("hello", 1, 2); // foo.inbox("hello"), bar.inbox("hello") を呼び出します
+var emptyObject  = postal.post("hello", 2, 3); // foo.inbox("hello"), bar.inbox("hello") を呼び出します
 ```
 
+## Postal.prototype.post
 
+Postal#post() は、postal.to().post() のショートカットです。Postal#register で登録済みの全ての receiverObject にメッセージをブロードキャストします。
