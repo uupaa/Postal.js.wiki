@@ -18,11 +18,13 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
     - [Postal.prototype.to](#postalprototypeto) - 宛先を書いた封筒を作成します
     - [Postal.prototype.omit](#postalprototypeomit) - 封筒から宛先を消します
 - send/post
-    - [envelope.send](#envelopesend) - 封筒を送ります(同期)、結果を返します
-    - [envelope.post](#envelopepost) - 封筒を送ります(非同期)、結果は返しません
+    - [envelope.send](#envelopesend) - 封筒を宛先に送ります。返信を返します(同期)
+    - [envelope.post](#envelopepost) - 封筒を宛先に送ります。返信はありません(非同期)
+    - [envelope.first](#envelopefirst) - 封筒を宛先に送ります。返信を１つだけ返します(同期)
 - quick broadcast
-    - [Postal.prototype.send](#postalprototypesend) - 登録済みの宛先全てに封筒を送ります(同期)、結果を返します
-    - [Postal.prototype.post](#postalprototypepost) - 登録済みの宛先全てに封筒を送ります(非同期)、結果は返しません
+    - [Postal.prototype.send](#postalprototypesend) - 登録済みの宛先全てに封筒を送ります。返信を返します(同期)
+    - [Postal.prototype.post](#postalprototypepost) - 登録済みの宛先全てに封筒を送ります。返信はありません(非同期)
+    - [Postal.prototype.first](#postalprototypefirst) - 登録済みの宛先全てに封筒を送ります。返信を１つだけ返します(同期)
 
 
 ## Postal.prototype.register
@@ -171,7 +173,7 @@ postal.to(bar).omit(bar).send("hello"); // どこにもメッセージは届き�
 
 ## envelope.send
 
-envelope.send(message:String, param:Any...):Object はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、戻り値を格納したオブジェクトを返します。
+envelope.send(message:String, param:Any...):Object はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、inbox メソッドの戻り値を格納したオブジェクトを返します。
 
 envelope.send は同期送信で、envelope.post は非同期送信です。  
 envelope に複数の宛先が設定されている場合は、順番にメッセージを送信します。
@@ -216,9 +218,41 @@ console.log( resultObject[ bar_id ] ); // -> 8
 Envelope.post(message:String, param:Any...):Object はメッセージの非同期送信を行い、Envelope に設定された receiver の inbox メソッドを呼び出します。戻り値は空のオブジェクトです(inboxメソッドの戻り値はどこにも格納されません)
 
 
+## Envelope.first
+
+envelope.first(message:String, param:Any...):Andy|undefined はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、inbox メソッドの戻り値を返します。有効な戻り値が無い場合は undefined を返します。
+
+receiver が複数存在する場合は、Array#some とよく似た(要素を順番に評価し true を返すとループアウトする)動作を行います。
+
+
+1. 最初の receiver.inbox を呼び出します
+2. inbox の戻り値を評価します。null または undefined 以外なら、その値を返して処理を終了します
+3. 次の receiver があるなら**5.**に移動します。無い場合は undefined を返して処理を終了します
+4. 次の receiver.inbox を呼び出します
+5. **2.** に移動します
+
+```js
+var foo = {
+        inbox: function(message, param1, param2) {
+            return param1 + param2;
+        }
+    };
+var bar = {
+        inbox: function(message, param1, param2) {
+            return param1 * param2;
+        }
+    };
+
+var postal = new Postal().register(foo).register(bar);
+var envelope = postal.to(foo).to(bar);
+
+envelope.send("calc", 2, 4); // -> foo.inbox("calc", 2, 4) -> return (2 + 4) -> 6
+```
+
+
 ## Postal.prototype.send
 
-Postal#send() は、postal.to().send() のショートカットです。Postal#register で登録済みの全ての receiverObject にメッセージをブロードキャストし inbox の実行結果を格納した Object を返します。
+Postal#send() は postal.to().send() のショートカットです。Postal#register で登録済みの全ての receiver.inbox を呼び出し、全ての receiver.inbox の実行結果を格納した Object `{ "receiver-id": resultValue ,... }` を返します。
 
 ```js
 var foo = {
@@ -240,4 +274,32 @@ var emptyObject  = postal.post("hello", 2, 3); // foo.inbox("hello"), bar.inbox(
 
 ## Postal.prototype.post
 
-Postal#post() は、postal.to().post() のショートカットです。Postal#register で登録済みの全ての receiverObject にメッセージをブロードキャストします。
+Postal#post() は postal.to().post() のショートカットです。Postal#register で登録済みの全ての receiver.inbox を呼び出します。
+
+
+## Postal.prototype.first
+
+Postal#first(message:String, param:Any...):Andy|undefined は postal.to().first() のショートカットです。Postal#register で登録済みの全ての receiver.inbox を順番に呼び出し有効な戻り値を得られた時点で処理を終了し、inbox の戻り値を返します。
+
+有効な戻り値が得られない場合は undefined を返します。
+
+```js
+// この例では foo.inbox は呼ばれますが、bar.inbox は呼ばれません
+
+var foo = {
+        inbox: function(message, param1, param2) {
+            return param1 + param2;
+        }
+    };
+var bar = {
+        inbox: function(message, param1, param2) {
+            return param1 * param2;
+        }
+    };
+
+var postal = new Postal().register(foo).register(bar);
+var result = postal.first("calc", 2, 4); // -> foo.inbox("calc", 2, 4) -> return (2 + 4) -> 6
+
+console.log(result) // -> 6
+```
+
