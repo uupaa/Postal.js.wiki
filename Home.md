@@ -20,9 +20,10 @@ Postal.js はメッセージの送信により、オブジェクトを疎結合�
 
 Postal.js を使ってメッセージを配達する流れは、現実世界の郵便配達の流れとよく似ています。
 
-1. 郵便局に受取人の住所を登録します (Postal#register に相当します)
-2. 宛先が書かれた封筒を用意します (Postal#to と Envelope に相当します)
-3. 封筒にメッセージを入れて投函します (Postal#send と Postal#post に相当します)
+1. 郵便局に受取人の住所を登録します ( [Postal#register](Postal#postalprototyperegister) )
+    - receiver には郵便受け( inbox メソッド )が実装されている必要があります
+2. 宛先が書かれた封筒を用意します ( [Postal#to](Postal#postalprototypeto), Envelope )
+3. 封筒にメッセージを入れて投函します ( [Postal#send](Postal#postalprototypesend), [Postal#post](Postal#postalprototypepost) )
 4. 宛先にメッセージが届きます 
 
 これを Postal で実装すると、以下のようになります。
@@ -53,7 +54,7 @@ resultValue = resultObject[receiverID];     // ID で戻り値を検索
 console.log( resultValue );                 // -> "world"
 ```
 
-また、１人の receiver から反応を貰えれば良い場合は、`first()` を使い、以下のようにメッセージの受け取りを簡略化できます。
+また、１人の receiver から反応を貰えれば良い場合は、 [first](Postal#postalprototypefirst) を使い、以下のようにメッセージの受け取りを簡略化できます。
 
 ```js
 var envelope = postal.to(receiver);         // 2. 宛先が書かれた封筒(Envelope)を用意します
@@ -74,7 +75,7 @@ Postal のメリットは以下になります。
 - 相手の状態をあまり意識せず、とりあえずメッセージを投げられます
     - 相手が居なくなっている場合はメッセージは届かず、エラーにもなりません
 - 同期, 非同期でメッセージを簡単に投げられます
-    - 同期送信( send(), first() )を使うと戻り値が得られます
+    - 同期送信( [send](Postal#postalprototypesend), [first](Postal#postalprototypefirst) )を使うと戻り値が得られます
 - メッセージと共に任意の数の引数を渡せます
 
 デメリットは特にありません。
