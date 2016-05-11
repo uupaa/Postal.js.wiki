@@ -24,7 +24,7 @@ Postal.js を使ってメッセージを配達する流れは、現実世界の�
     - receiver には郵便受け( inbox メソッド )が実装されている必要があります
 2. 宛先が書かれた封筒を用意します ( [Postal#to](Postal#postalprototypeto), Envelope )
 3. 封筒にメッセージを入れて投函します ( [Postal#send](Postal#postalprototypesend), [Postal#post](Postal#postalprototypepost) )
-4. 宛先の郵便受けにメッセージが届きます ( call receiver.inbox ) 
+4. 宛先の郵便受けにメッセージが届きます ( call receiver.inbox(message, params ...) ) 
 
 これを Postal で実装すると、以下のようになります。
 
