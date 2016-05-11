@@ -173,7 +173,7 @@ postal.to(bar).omit(bar).send("hello"); // どこにもメッセージは届き�
 
 ## envelope.send
 
-envelope.send(message:String, param:Any...):Object はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、inbox メソッドの戻り値を格納したオブジェクトを返します。
+envelope.send(**message**:String, **param**:Any...):Object はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、inbox メソッドの戻り値を格納したオブジェクトを返します。
 
 envelope.send は同期送信で、envelope.post は非同期送信です。  
 envelope に複数の宛先が設定されている場合は、順番にメッセージを送信します。
@@ -215,12 +215,12 @@ console.log( resultObject[ bar_id ] ); // -> 8
 
 ## Envelope.post
 
-Envelope.post(message:String, param:Any...):Object はメッセージの非同期送信を行い、Envelope に設定された receiver の inbox メソッドを呼び出します。戻り値は空のオブジェクトです(inboxメソッドの戻り値はどこにも格納されません)
+Envelope.post(**message**:String, **param**:Any...):Object はメッセージの非同期送信を行い、Envelope に設定された receiver の inbox メソッドを呼び出します。戻り値は空のオブジェクトです(inboxメソッドの戻り値はどこにも格納されません)
 
 
 ## Envelope.first
 
-envelope.first(message:String, param:Any...):Andy|undefined はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、inbox メソッドの戻り値を返します。有効な戻り値が無い場合は undefined を返します。
+envelope.first(**message**:String, **param**:Any...):Any|undefined はメッセージの同期送信を行い、envelope に設定された receiver の inbox メソッドを呼び出し、inbox メソッドの戻り値を返します。有効な戻り値が無い場合は undefined を返します。
 
 receiver が複数存在する場合は、Array#some とよく似た(要素を順番に評価し true を返すとループアウトする)動作を行います。
 
