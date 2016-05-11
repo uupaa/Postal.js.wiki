@@ -16,7 +16,7 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
     - [Postal.prototype.id](#postalprototypeid) - 宛先のIDを返します
 - make envelop
     - [Postal.prototype.to](#postalprototypeto) - 宛先を書いた封筒を作成します
-    - [Postal.prototype.omit](#postalprototypeomit) - 封筒から宛先を消します
+    - [Postal.prototype.remove](#postalprototyperemove) - 封筒から宛先を消します
 - send/post
     - [envelope.send](#envelopesend) - 封筒を宛先に送ります。返信を返します(同期)
     - [envelope.post](#envelopepost) - 封筒を宛先に送ります。返信はありません(非同期)
@@ -93,9 +93,9 @@ postal.id(receiverObject) // -> "1"
 
 ## Postal.prototype.to
 
-Postal#to(**receiver** = null):Envelope は、**receiver** をメッセージの宛先とした Envelope(封筒)オブジェクトを生成し返します。
+Postal#to(**receiver** = null):Envelope は、**receiver** をメッセージの宛先とした Envelope(封筒)オブジェクトを生成し返します。宛先を追加します。
 
-Postal#to と Postal#omit を組み合わせて Envelope に宛先を追加/削除していきます。
+Postal#to と Postal#remove を組み合わせて Envelope に宛先を追加/削除していきます。
 
 
 ```js
@@ -115,9 +115,9 @@ postal.register(foo).register(bar).register(buz);
 - `postal.to(foo).to(bar).to(buz)` は `postal.to()` と一緒です
 - `postal.to().to(foo)` は `postal.to()` と一緒です。`foo` が二重に宛先に登録される事はありません
 
-## Postal.prototype.omit
+## Postal.prototype.remove
 
-Postal#omit(**receiver**):Envelope は、Envelope オブジェクトから **receiver** を削除し Envelope オブジェクトを返します。
+Postal#remove(**receiver**):Envelope は、Envelope オブジェクトから **receiver** を削除し Envelope オブジェクトを返します。宛先を削ります。
 
 ```js
 var foo = { inbox: function() {} };
@@ -130,9 +130,9 @@ postal.register(foo).register(bar).register(buz);
 
 このように、`foo`, `bar`, `buz` の3つが登録されている状態で、
 
-- `postal.omit(foo)` は `postal.to().omit(foo)` と同じです。`foo` が除外され、`bar, buz` を宛先に設定した Envelope オブジェクトを返します
-- `postal.omit(foo).omit(bar)` は `foo, bar` が除外され、`buz` を宛先に設定した Envelope オブジェクトを返します
-- `postal.to(foo).omit(foo)` は宛先が空のEnvelope オブジェクトを返します。このメッセージはどこにも届かなくなります
+- `postal.remove(foo)` は `postal.to().remove(foo)` と同じです。`foo` が除外され、`bar, buz` を宛先に設定した Envelope オブジェクトを返します
+- `postal.remove(foo).remove(bar)` は `foo, bar` が除外され、`buz` を宛先に設定した Envelope オブジェクトを返します
+- `postal.to(foo).remove(foo)` は宛先が空のEnvelope オブジェクトを返します。このメッセージはどこにも届かなくなります
 
 
 ```js
@@ -164,11 +164,11 @@ var postal = new Postal();
 
 postal.register(foo).register(bar).register(buz);
 
-postal.to().send("hello");              // foo, bar, buz にメッセージが届きます
-postal.to(foo).to(bar).send("hello");   // foo, bar にメッセージが届きます
-postal.omit(bar).send("hello");         // foo, buz にメッセージが届きます
-postal.to().omit(bar).send("hello");    // foo, buz にメッセージが届きます
-postal.to(bar).omit(bar).send("hello"); // どこにもメッセージは届きません
+postal.to().send("hello");                // foo, bar, buz にメッセージが届きます
+postal.to(foo).to(bar).send("hello");     // foo, bar にメッセージが届きます
+postal.remove(bar).send("hello");         // foo, buz にメッセージが届きます
+postal.to().remove(bar).send("hello");    // foo, buz にメッセージが届きます
+postal.to(bar).remove(bar).send("hello"); // どこにもメッセージは届きません
 ```
 
 ## envelope.send
