@@ -279,7 +279,7 @@ Postal#post() は postal.to().post() のショートカットです。Postal#reg
 
 ## Postal.prototype.first
 
-Postal#first(message:String, param:Any...):Andy|undefined は postal.to().first() のショートカットです。Postal#register で登録済みの全ての receiver.inbox を順番に呼び出し有効な戻り値を得られた時点で処理を終了し、inbox の戻り値を返します。
+Postal#first(**message**:String, **param**:Any...):Andy|undefined は postal.to().first() のショートカットです。Postal#register で登録済みの全ての receiver.inbox を順番に呼び出し有効な戻り値を得られた時点で処理を終了し、inbox の戻り値を返します。
 
 有効な戻り値が得られない場合は undefined を返します。
 
@@ -302,4 +302,3 @@ var result = postal.first("calc", 2, 4); // -> foo.inbox("calc", 2, 4) -> return
 
 console.log(result) // -> 6
 ```
-
