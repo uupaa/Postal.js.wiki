@@ -31,8 +31,8 @@ Postal.js を使ってメッセージを配達する流れは、現実世界の�
 ```js
 // メッセージを受け取るオブジェクト( receiver )を用意します。
 var receiver = {
-        inbox: function(message, param1, param2) {
-            console.log("message: " + message); // 4. 宛先にメッセージが届きます
+        inbox: function(message, param...) {  // 4. 宛先にメッセージが届きます
+            console.log("message: " + message);
             return "world";
         }
     };
